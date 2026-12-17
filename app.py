@@ -1,7 +1,7 @@
-import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
-import seaborn as sns
+import plotly.express as px
+import plotly.graph_objects as go
 import streamlit as st
 from sklearn.compose import ColumnTransformer
 from sklearn.ensemble import RandomForestClassifier
@@ -13,15 +13,14 @@ from sklearn.preprocessing import FunctionTransformer, OneHotEncoder
 DATA_PATH = "data/online_shoppers_intention.csv"
 TARGET_COL = "Revenue"
 
-COLOR_FALSE = "#94A3B8"
-COLOR_TRUE = "#0F766E"
-COLOR_SLATE_DARK = "#334155"
-COLOR_SLATE_MID = "#64748B"
-COLOR_TEXT = "#0F172A"
-COLOR_MUTED = "#475569"
-COLOR_GRID = "#E2E8F0"
-COLOR_SPINE = "#CBD5E1"
-FIG_DPI = 140
+COLOR_FALSE = "#64748B"
+COLOR_TRUE = "#14B8A6"
+COLOR_AMBER = "#F59E0B"
+COLOR_SURFACE = "#111827"
+COLOR_CANVAS = "#0B1120"
+COLOR_BORDER = "#1E293B"
+COLOR_TEXT = "#F1F5F9"
+COLOR_MUTED = "#94A3B8"
 
 NUMERIC_FEATURES = [
     "Administrative",
@@ -85,51 +84,128 @@ DURATION_LABELS = [
 ]
 
 
-def inject_editorial_styles() -> None:
-    """Apply subtle editorial typography, card borders, and tab styling."""
+def inject_dark_saas_styles() -> None:
+    """Apply dark SaaS dashboard typography, card surfaces, tabs, and button polish."""
     st.markdown(
         """
         <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+
+        html, body, [class*="css"] {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+        }
         .block-container {
-            padding-top: 2rem;
+            padding-top: 1.75rem;
             padding-bottom: 3rem;
             max-width: 1280px;
         }
         section[data-testid="stSidebar"] {
-            border-right: 1px solid #E2E8F0;
+            background-color: #0F172A;
+            border-right: 1px solid #1E293B;
         }
         [data-testid="stVerticalBlockBorderWrapper"] {
-            background-color: #FFFFFF;
-            border-color: #E2E8F0;
-            border-radius: 10px;
-            box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+            background-color: #111827;
+            border: 1px solid #1E293B;
+            border-radius: 12px;
+            padding: 0.25rem 0.35rem;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.28);
         }
         [data-testid="stMetricLabel"] {
-            color: #475569;
-            font-size: 0.85rem;
+            color: #94A3B8;
+            font-size: 0.82rem;
             font-weight: 500;
         }
         [data-testid="stMetricValue"] {
-            color: #0F172A;
+            color: #F1F5F9;
             font-weight: 600;
+            font-variant-numeric: tabular-nums;
+        }
+        [data-testid="stDataFrame"] {
+            font-variant-numeric: tabular-nums;
         }
         div[data-baseweb="tab-list"] {
-            gap: 0.35rem;
-            border-bottom: 1px solid #E2E8F0;
-            padding-bottom: 0.25rem;
+            gap: 0.4rem;
+            background-color: #111827;
+            border: 1px solid #1E293B;
+            border-radius: 10px;
+            padding: 0.35rem;
+            margin-bottom: 0.75rem;
         }
         button[data-baseweb="tab"] {
-            padding: 0.5rem 0.9rem;
-            border-radius: 6px 6px 0 0;
+            padding: 0.45rem 0.9rem;
+            border-radius: 7px;
             font-weight: 500;
-            color: #475569;
+            font-size: 0.88rem;
+            color: #94A3B8;
+            transition: background-color 0.15s ease, color 0.15s ease;
+        }
+        button[data-baseweb="tab"]:hover {
+            color: #F1F5F9;
+            background-color: #1E293B;
         }
         button[data-baseweb="tab"][aria-selected="true"] {
-            color: #0F766E;
+            color: #F1F5F9;
+            background-color: #0F766E;
             font-weight: 600;
         }
         div[data-baseweb="tab-highlight"] {
-            background-color: #0F766E;
+            display: none;
+        }
+        .stButton > button, .stFormSubmitButton > button {
+            border-radius: 8px;
+            font-weight: 500;
+            transition: transform 0.12s ease, border-color 0.15s ease;
+        }
+        .stButton > button:hover, .stFormSubmitButton > button:hover {
+            transform: translateY(-1px);
+            border-color: #14B8A6;
+        }
+        .hero-banner {
+            background-color: #111827;
+            border: 1px solid #1E293B;
+            border-radius: 12px;
+            padding: 1.35rem 1.5rem;
+            margin-bottom: 1rem;
+        }
+        .hero-kicker {
+            font-size: 0.72rem;
+            font-weight: 600;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: #14B8A6;
+            margin-bottom: 0.35rem;
+        }
+        .hero-title {
+            font-size: 1.75rem;
+            font-weight: 700;
+            color: #F1F5F9;
+            margin: 0 0 0.35rem 0;
+            line-height: 1.2;
+        }
+        .hero-subtitle {
+            font-size: 0.94rem;
+            color: #94A3B8;
+            margin: 0 0 0.85rem 0;
+        }
+        .hero-badges {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
+        .hero-badge {
+            display: inline-block;
+            background-color: #0B1120;
+            border: 1px solid #1E293B;
+            color: #CBD5E1;
+            font-size: 0.76rem;
+            font-weight: 500;
+            padding: 0.22rem 0.65rem;
+            border-radius: 999px;
+        }
+        .kpi-sublabel {
+            font-size: 0.76rem;
+            color: #64748B;
+            margin-top: -0.4rem;
         }
         </style>
         """,
@@ -137,40 +213,60 @@ def inject_editorial_styles() -> None:
     )
 
 
-def _style_axes(
-    ax: plt.Axes,
-    title: str,
-    xlabel: str,
-    ylabel: str,
-    grid_axis: str = "y",
-) -> None:
-    """Apply cohesive light editorial chart styling to Matplotlib axes."""
-    ax.figure.set_facecolor("#FFFFFF")
-    ax.set_facecolor("#FFFFFF")
-    ax.set_title(
-        title,
-        loc="left",
-        fontsize=11.5,
-        fontweight="bold",
-        color=COLOR_TEXT,
-        pad=12,
+def _apply_dark_plotly_layout(
+    fig: go.Figure,
+    title: str = "",
+    xaxis_title: str = "",
+    yaxis_title: str = "",
+    height: int = 400,
+) -> go.Figure:
+    """Apply consistent dark SaaS styling to any Plotly figure."""
+    fig.update_layout(
+        template="plotly_dark",
+        paper_bgcolor="rgba(0,0,0,0)",
+        plot_bgcolor="rgba(0,0,0,0)",
+        font=dict(family="Inter, sans-serif", color=COLOR_TEXT, size=12),
+        title=dict(text=title, x=0.0, xanchor="left", font=dict(size=15, color=COLOR_TEXT)),
+        height=height,
+        margin=dict(l=48, r=24, t=48, b=48),
+        hoverlabel=dict(
+            bgcolor="#0F172A",
+            bordercolor="#334155",
+            font=dict(color=COLOR_TEXT, family="Inter, sans-serif", size=12),
+        ),
+        legend=dict(
+            bgcolor="rgba(17, 24, 39, 0.75)",
+            bordercolor=COLOR_BORDER,
+            borderwidth=1,
+            font=dict(size=11, color=COLOR_TEXT),
+        ),
     )
-    ax.set_xlabel(xlabel, fontsize=9.5, color=COLOR_MUTED, labelpad=6)
-    ax.set_ylabel(ylabel, fontsize=9.5, color=COLOR_MUTED, labelpad=6)
-    if grid_axis:
-        ax.grid(
-            axis=grid_axis,
-            linestyle="--",
-            linewidth=0.7,
-            color=COLOR_GRID,
-            alpha=0.9,
-        )
-        ax.set_axisbelow(True)
-    ax.spines["top"].set_visible(False)
-    ax.spines["right"].set_visible(False)
-    ax.spines["left"].set_color(COLOR_SPINE)
-    ax.spines["bottom"].set_color(COLOR_SPINE)
-    ax.tick_params(colors=COLOR_SLATE_DARK, labelsize=9)
+    if xaxis_title:
+        fig.update_xaxes(title_text=xaxis_title)
+    if yaxis_title:
+        fig.update_yaxes(title_text=yaxis_title)
+    fig.update_xaxes(
+        gridcolor=COLOR_BORDER,
+        zerolinecolor=COLOR_BORDER,
+        tickfont=dict(color=COLOR_MUTED, size=11),
+        title_font=dict(color=COLOR_MUTED, size=12),
+    )
+    fig.update_yaxes(
+        gridcolor=COLOR_BORDER,
+        zerolinecolor=COLOR_BORDER,
+        tickfont=dict(color=COLOR_MUTED, size=11),
+        title_font=dict(color=COLOR_MUTED, size=12),
+    )
+    return fig
+
+
+def _render_plotly(fig: go.Figure) -> None:
+    """Render a Plotly figure with clean modebar settings."""
+    st.plotly_chart(
+        fig,
+        use_container_width=True,
+        config={"displayModeBar": False},
+    )
 
 
 def _select_columns_by_index(array: np.ndarray, indices: list[int]) -> np.ndarray:
@@ -337,26 +433,44 @@ def render_sidebar(df: pd.DataFrame, artifacts: dict) -> None:
 
 
 def render_header_and_kpis(df: pd.DataFrame, artifacts: dict) -> None:
-    """Render the page title block and 4-card KPI summary strip."""
-    st.title("Online Shoppers Purchasing Intention")
-    st.caption(
-        "Exploratory analysis, leakage-free preprocessing, and Random Forest purchase "
-        "classification across 12,330 e-commerce browsing sessions."
+    """Render the dark hero header banner and 4-column KPI strip."""
+    st.markdown(
+        """
+        <div class="hero-banner">
+            <div class="hero-kicker">PROGRAMMING FOR DATA SCIENCE &middot; CLASSIFICATION WORKFLOW</div>
+            <h1 class="hero-title">Online Shoppers Purchase Intent</h1>
+            <p class="hero-subtitle">
+                Session-level behavioral exploration, leakage-free preprocessing, and Random Forest
+                purchase intention prediction across 12,330 e-commerce visits.
+            </p>
+            <div class="hero-badges">
+                <span class="hero-badge">UCI Dataset</span>
+                <span class="hero-badge">12,330 Sessions</span>
+                <span class="hero-badge">Random Forest</span>
+                <span class="hero-badge">Leakage-Free Pipeline</span>
+            </div>
+        </div>
+        """,
+        unsafe_allow_html=True,
     )
 
     k1, k2, k3, k4 = st.columns(4)
     with k1:
         with st.container(border=True):
-            st.metric("Sessions Analyzed", f"{len(df):,}")
+            st.metric("Sessions", f"{len(df):,}")
+            st.markdown('<div class="kpi-sublabel">Unique 1-year user visits</div>', unsafe_allow_html=True)
     with k2:
         with st.container(border=True):
-            st.metric("Predictive Features", f"{len(ALL_FEATURES)}")
+            st.metric("Predictors", f"{len(ALL_FEATURES)}")
+            st.markdown('<div class="kpi-sublabel">14 numeric, 3 categorical</div>', unsafe_allow_html=True)
     with k3:
         with st.container(border=True):
             st.metric("Test Accuracy", f"{artifacts['test_accuracy']:.2%}")
+            st.markdown('<div class="kpi-sublabel">Held-out 20% test split</div>', unsafe_allow_html=True)
     with k4:
         with st.container(border=True):
             st.metric("Test Error Rate", f"{artifacts['test_error_rate']:.2%}")
+            st.markdown('<div class="kpi-sublabel">1 - Test Accuracy</div>', unsafe_allow_html=True)
 
 
 def render_tab_overview(df: pd.DataFrame) -> None:
@@ -450,39 +564,44 @@ def render_tab_overview(df: pd.DataFrame) -> None:
                 "Stratified splitting is therefore necessary to preserve this ratio across train and test sets."
             )
         with c_plot:
-            fig, ax = plt.subplots(figsize=(6.4, 3.6), dpi=FIG_DPI)
-            bars = ax.bar(
-                ["False (No Purchase)", "True (Purchase)"],
-                [int(counts[False]), int(counts[True])],
-                color=[COLOR_FALSE, COLOR_TRUE],
-                width=0.52,
+            fig = go.Figure(
+                data=[
+                    go.Bar(
+                        y=dist_df["Revenue"],
+                        x=dist_df["Count"],
+                        orientation="h",
+                        marker_color=[COLOR_FALSE, COLOR_TRUE],
+                        text=[
+                            f"{int(c):,} ({p:.1f}%)"
+                            for c, p in zip(dist_df["Count"], dist_df["Percentage (%)"])
+                        ],
+                        textposition="outside",
+                        hovertemplate="<b>%{y}</b><br>Sessions: %{x:,}<extra></extra>",
+                    )
+                ]
             )
-            _style_axes(
-                ax,
+            _apply_dark_plotly_layout(
+                fig,
                 title="Class Distribution of Revenue",
-                xlabel="Session Outcome",
-                ylabel="Number of Sessions",
-                grid_axis="y",
+                xaxis_title="Number of Sessions",
+                yaxis_title="Session Outcome",
+                height=310,
             )
-            for bar, cnt, pct in zip(bars, counts.values, pcts.values):
-                ax.text(
-                    bar.get_x() + bar.get_width() / 2.0,
-                    bar.get_height() + 180,
-                    f"{int(cnt):,} ({pct:.1f}%)",
-                    ha="center",
-                    va="bottom",
-                    fontsize=9,
-                    color=COLOR_TEXT,
-                    fontweight="medium",
-                )
-            ax.set_ylim(0, max(counts.values) * 1.16)
-            fig.tight_layout()
-            st.pyplot(fig)
-            plt.close(fig)
+            fig.update_xaxes(range=[0, max(counts.values) * 1.24])
+            _render_plotly(fig)
 
 
 def render_tab_visualization(df: pd.DataFrame) -> None:
-    """Render Tab 2: Data Visualization with three interactive plots."""
+    """Render Tab 2: Data Visualization with three interactive Plotly charts."""
+    plot_df = df.copy()
+    plot_df["Outcome"] = plot_df[TARGET_COL].map(
+        {False: "No Purchase (False)", True: "Purchase (True)"}
+    )
+    color_map = {
+        "No Purchase (False)": COLOR_FALSE,
+        "Purchase (True)": COLOR_TRUE,
+    }
+
     # 1. Scatter Plot
     with st.container(border=True):
         st.subheader("1. Scatter Plot: Numeric Feature Relationship by Revenue")
@@ -504,32 +623,24 @@ def render_tab_visualization(df: pd.DataFrame) -> None:
 
         col_sc_plot, col_sc_text = st.columns([2, 1])
         with col_sc_plot:
-            fig, ax = plt.subplots(figsize=(7.6, 4.5), dpi=FIG_DPI)
-            for rev_val, label, color, alpha in [
-                (False, "No Purchase (False)", COLOR_FALSE, 0.38),
-                (True, "Purchase (True)", COLOR_TRUE, 0.55),
-            ]:
-                subset = df[df[TARGET_COL] == rev_val]
-                ax.scatter(
-                    subset[x_var],
-                    subset[y_var],
-                    alpha=alpha,
-                    s=16,
-                    label=label,
-                    color=color,
-                    edgecolors="none",
-                )
-            _style_axes(
-                ax,
-                title=f"{x_var} vs. {y_var} Colored by Revenue",
-                xlabel=x_var,
-                ylabel=y_var,
-                grid_axis="both",
+            fig = px.scatter(
+                plot_df,
+                x=x_var,
+                y=y_var,
+                color="Outcome",
+                color_discrete_map=color_map,
+                opacity=0.65,
+                hover_data={"PageValues": ":.2f", "ProductRelated": True, "Outcome": True},
             )
-            ax.legend(title="Revenue", frameon=True, facecolor="#FFFFFF", edgecolor=COLOR_GRID)
-            fig.tight_layout()
-            st.pyplot(fig)
-            plt.close(fig)
+            fig.update_traces(marker=dict(size=6))
+            _apply_dark_plotly_layout(
+                fig,
+                title=f"{x_var} vs. {y_var} by Revenue",
+                xaxis_title=x_var,
+                yaxis_title=y_var,
+                height=420,
+            )
+            _render_plotly(fig)
 
         with col_sc_text:
             corr_val = df[x_var].corr(df[y_var])
@@ -558,33 +669,49 @@ def render_tab_visualization(df: pd.DataFrame) -> None:
     # 2. Histogram
     with st.container(border=True):
         st.subheader("2. Histogram: Distribution of a Numeric Feature")
-        hist_var = st.selectbox(
-            "Select feature for histogram",
-            NUMERIC_FEATURES,
-            index=NUMERIC_FEATURES.index("PageValues"),
-            key="hist_var",
-        )
+        h_ctrl1, h_ctrl2 = st.columns([2, 1])
+        with h_ctrl1:
+            hist_var = st.selectbox(
+                "Select feature for histogram",
+                NUMERIC_FEATURES,
+                index=NUMERIC_FEATURES.index("PageValues"),
+                key="hist_var",
+            )
+        with h_ctrl2:
+            split_hist = st.toggle(
+                "Split by Revenue class",
+                value=True,
+                key="hist_split_toggle",
+            )
 
         col_h_plot, col_h_text = st.columns([2, 1])
         with col_h_plot:
-            fig, ax = plt.subplots(figsize=(7.6, 4.2), dpi=FIG_DPI)
-            ax.hist(
-                df[hist_var],
-                bins=40,
-                color=COLOR_TRUE,
-                edgecolor="#FFFFFF",
-                alpha=0.85,
-            )
-            _style_axes(
-                ax,
+            if split_hist:
+                fig = px.histogram(
+                    plot_df,
+                    x=hist_var,
+                    color="Outcome",
+                    color_discrete_map=color_map,
+                    barmode="overlay",
+                    nbins=40,
+                    opacity=0.72,
+                )
+            else:
+                fig = px.histogram(
+                    plot_df,
+                    x=hist_var,
+                    nbins=40,
+                    color_discrete_sequence=[COLOR_TRUE],
+                    opacity=0.88,
+                )
+            _apply_dark_plotly_layout(
+                fig,
                 title=f"Distribution of {hist_var}",
-                xlabel=hist_var,
-                ylabel="Session Count",
-                grid_axis="y",
+                xaxis_title=hist_var,
+                yaxis_title="Session Count",
+                height=400,
             )
-            fig.tight_layout()
-            st.pyplot(fig)
-            plt.close(fig)
+            _render_plotly(fig)
 
         with col_h_text:
             series = df[hist_var]
@@ -633,34 +760,27 @@ def render_tab_visualization(df: pd.DataFrame) -> None:
 
         col_b_plot, col_b_text = st.columns([2, 1])
         with col_b_plot:
-            fig, ax = plt.subplots(figsize=(7.6, 4.2), dpi=FIG_DPI)
-            false_vals = df.loc[~df[TARGET_COL], box_var]
-            true_vals = df.loc[df[TARGET_COL], box_var]
-            sns.boxplot(
-                data=df,
-                x=TARGET_COL,
+            fig = px.box(
+                plot_df,
+                x="Outcome",
                 y=box_var,
-                hue=TARGET_COL,
-                palette={False: COLOR_FALSE, True: COLOR_TRUE},
-                legend=False,
-                width=0.45,
-                flierprops={"marker": "o", "markersize": 3, "alpha": 0.35},
-                ax=ax,
+                color="Outcome",
+                color_discrete_map=color_map,
+                category_orders={"Outcome": ["No Purchase (False)", "Purchase (True)"]},
             )
-            _style_axes(
-                ax,
+            _apply_dark_plotly_layout(
+                fig,
                 title=f"{box_var} by Revenue Class",
-                xlabel="Revenue",
-                ylabel=box_var,
-                grid_axis="y",
+                xaxis_title="Revenue",
+                yaxis_title=box_var,
+                height=400,
             )
-            ax.set_xticks([0, 1])
-            ax.set_xticklabels(["False (No Purchase)", "True (Purchase)"])
-            fig.tight_layout()
-            st.pyplot(fig)
-            plt.close(fig)
+            fig.update_layout(showlegend=False)
+            _render_plotly(fig)
 
         with col_b_text:
+            false_vals = df.loc[~df[TARGET_COL], box_var]
+            true_vals = df.loc[df[TARGET_COL], box_var]
             med_f = float(false_vals.median())
             iqr_f = float(false_vals.quantile(0.75) - false_vals.quantile(0.25))
             med_t = float(true_vals.median())
@@ -705,37 +825,24 @@ def render_tab_preprocessing(df: pd.DataFrame, artifacts: dict) -> None:
     with st.container(border=True):
         st.subheader("2. Correlation Analysis & Heatmap")
         corr_matrix = df[NUMERIC_FEATURES].corr()
-        corr_cmap = sns.diverging_palette(220, 175, s=75, l=42, as_cmap=True)
-        fig, ax = plt.subplots(figsize=(12, 8.5), dpi=FIG_DPI)
-        fig.set_facecolor("#FFFFFF")
-        ax.set_facecolor("#FFFFFF")
-        sns.heatmap(
-            corr_matrix,
-            annot=True,
-            fmt=".2f",
-            cmap=corr_cmap,
-            vmin=-1.0,
-            vmax=1.0,
-            center=0.0,
-            linewidths=0.6,
-            linecolor="#FFFFFF",
-            annot_kws={"size": 8},
-            ax=ax,
+        fig = px.imshow(
+            corr_matrix.round(2),
+            text_auto=".2f",
+            zmin=-1.0,
+            zmax=1.0,
+            color_continuous_scale=["#3B82F6", "#0F172A", "#14B8A6"],
+            aspect="auto",
         )
-        ax.set_title(
-            "Pearson Correlation Matrix of Numeric Features",
-            loc="left",
-            fontsize=12,
-            fontweight="bold",
-            color=COLOR_TEXT,
-            pad=12,
+        fig.update_traces(
+            hovertemplate="<b>%{x}</b> vs <b>%{y}</b><br>Pearson r: %{z:.3f}<extra></extra>"
         )
-        ax.tick_params(axis="x", rotation=45, labelsize=9, colors=COLOR_SLATE_DARK)
-        plt.setp(ax.get_xticklabels(), ha="right")
-        ax.tick_params(axis="y", rotation=0, labelsize=9, colors=COLOR_SLATE_DARK)
-        fig.tight_layout()
-        st.pyplot(fig)
-        plt.close(fig)
+        _apply_dark_plotly_layout(
+            fig,
+            title="Pearson Correlation Matrix of Numeric Features",
+            height=580,
+        )
+        fig.update_xaxes(tickangle=35)
+        _render_plotly(fig)
 
         r_bounce_exit = float(corr_matrix.loc["BounceRates", "ExitRates"])
         r_prod_dur = float(corr_matrix.loc["ProductRelated", "ProductRelated_Duration"])
@@ -817,37 +924,35 @@ def render_tab_preprocessing(df: pd.DataFrame, artifacts: dict) -> None:
         with b_after:
             st.markdown("**After Binning (5 Session-Length Categories)**")
             st.dataframe(bin_summary, width="stretch", hide_index=True)
-            fig, ax = plt.subplots(figsize=(6.6, 3.8), dpi=FIG_DPI)
-            bars = ax.bar(
-                bin_summary["Duration Bin"].astype(str),
-                bin_summary["Purchase Rate (%)"],
-                color=COLOR_TRUE,
-                width=0.55,
+            fig = go.Figure(
+                data=[
+                    go.Bar(
+                        x=bin_summary["Duration Bin"].astype(str),
+                        y=bin_summary["Purchase Rate (%)"],
+                        marker_color=COLOR_TRUE,
+                        text=[f"{v:.1f}%" for v in bin_summary["Purchase Rate (%)"]],
+                        textposition="outside",
+                        customdata=bin_summary[["Session_Count", "Purchase_Count"]].values,
+                        hovertemplate=(
+                            "<b>%{x}</b><br>"
+                            "Purchase Rate: %{y:.2f}%<br>"
+                            "Sessions: %{customdata[0]:,}<br>"
+                            "Purchases: %{customdata[1]:,}<extra></extra>"
+                        ),
+                    )
+                ]
             )
-            _style_axes(
-                ax,
+            _apply_dark_plotly_layout(
+                fig,
                 title="Purchase Rate Across ProductRelated_Duration Bins",
-                xlabel="Session Duration Tier",
-                ylabel="Purchase Rate (%)",
-                grid_axis="y",
+                xaxis_title="Session Duration Tier",
+                yaxis_title="Purchase Rate (%)",
+                height=340,
             )
-            ax.tick_params(axis="x", rotation=25, labelsize=8.5)
-            plt.setp(ax.get_xticklabels(), ha="right")
             max_rate = float(bin_summary["Purchase Rate (%)"].max())
-            ax.set_ylim(0, max_rate * 1.18)
-            for bar, val in zip(bars, bin_summary["Purchase Rate (%)"]):
-                ax.text(
-                    bar.get_x() + bar.get_width() / 2.0,
-                    bar.get_height() + max_rate * 0.025,
-                    f"{val:.1f}%",
-                    ha="center",
-                    va="bottom",
-                    fontsize=8.5,
-                    color=COLOR_TEXT,
-                )
-            fig.tight_layout()
-            st.pyplot(fig)
-            plt.close(fig)
+            fig.update_yaxes(range=[0, max_rate * 1.2])
+            fig.update_xaxes(tickangle=-18)
+            _render_plotly(fig)
 
     # 5. Scale Check & Data Leakage Prevention
     with st.container(border=True):
@@ -880,34 +985,37 @@ def render_tab_feature_importance(artifacts: dict) -> None:
         st.subheader("Training-Set Feature Importance (Random Forest)")
         col_chart, col_interp = st.columns([2, 1])
         with col_chart:
-            fig, ax = plt.subplots(figsize=(8.2, 5.5), dpi=FIG_DPI)
             bar_colors = [
-                COLOR_TRUE if feat == importance_df.iloc[0]["Feature"] else COLOR_SLATE_MID
+                COLOR_TRUE if feat == importance_df.iloc[0]["Feature"] else COLOR_FALSE
                 for feat in top_15["Feature"]
             ]
-            bars = ax.barh(top_15["Feature"], top_15["Importance"], color=bar_colors)
-            _style_axes(
-                ax,
-                title="Top 15 Random Forest Feature Importances (Training Set Only)",
-                xlabel="Mean Decrease in Impurity (Gini Importance)",
-                ylabel="Encoded Feature",
-                grid_axis="x",
+            fig = go.Figure(
+                data=[
+                    go.Bar(
+                        y=top_15["Feature"],
+                        x=top_15["Importance (%)"],
+                        orientation="h",
+                        marker_color=bar_colors,
+                        text=[f"{val:.1f}%" for val in top_15["Importance (%)"]],
+                        textposition="outside",
+                        customdata=top_15[["Rank", "Importance"]].values,
+                        hovertemplate=(
+                            "<b>%{y}</b> (Rank #%{customdata[0]})<br>"
+                            "Importance: %{customdata[1]:.5f} (%{x:.2f}%)<extra></extra>"
+                        ),
+                    )
+                ]
             )
-            max_imp = float(top_15["Importance"].max())
-            ax.set_xlim(0, max_imp * 1.18)
-            for bar, val in zip(bars, top_15["Importance"]):
-                ax.text(
-                    bar.get_width() + max_imp * 0.015,
-                    bar.get_y() + bar.get_height() / 2.0,
-                    f"{val * 100:.1f}%",
-                    va="center",
-                    ha="left",
-                    fontsize=8.5,
-                    color=COLOR_TEXT,
-                )
-            fig.tight_layout()
-            st.pyplot(fig)
-            plt.close(fig)
+            _apply_dark_plotly_layout(
+                fig,
+                title="Top 15 Feature Importances (Training Set Only)",
+                xaxis_title="Gini Importance (%)",
+                yaxis_title="Encoded Feature",
+                height=500,
+            )
+            max_pct = float(top_15["Importance (%)"].max())
+            fig.update_xaxes(range=[0, max_pct * 1.18])
+            _render_plotly(fig)
 
         with col_interp:
             top5 = importance_df.head(5)
@@ -966,10 +1074,9 @@ def render_tab_feature_importance(artifacts: dict) -> None:
                 "Test Error Rate": [f"{full_err:.2%}", f"{top10_err:.2%}"],
             }
         )
-        c_comp1, c_comp2 = st.columns([1, 1])
+        c_comp1, c_comp2 = st.columns([1.15, 1])
         with c_comp1:
             st.dataframe(comp_df, width="stretch", hide_index=True)
-        with c_comp2:
             outcome_word = (
                 "slightly improves"
                 if diff_pp > 0.05
@@ -987,6 +1094,38 @@ def render_tab_feature_importance(artifacts: dict) -> None:
                 f"{artifacts['n_encoded_features'] - 10} low-importance features removes minor noise, "
                 "while the full model retains small seasonal and traffic signals."
             )
+        with c_comp2:
+            variants = ["Full Set (29 features)", "Top-10 Selected"]
+            fig = go.Figure(
+                data=[
+                    go.Bar(
+                        name="Test Accuracy (%)",
+                        x=variants,
+                        y=[full_acc * 100.0, top10_acc * 100.0],
+                        marker_color=COLOR_TRUE,
+                        text=[f"{full_acc:.2%}", f"{top10_acc:.2%}"],
+                        textposition="outside",
+                    ),
+                    go.Bar(
+                        name="Test Error Rate (%)",
+                        x=variants,
+                        y=[full_err * 100.0, top10_err * 100.0],
+                        marker_color=COLOR_FALSE,
+                        text=[f"{full_err:.2%}", f"{top10_err:.2%}"],
+                        textposition="outside",
+                    ),
+                ]
+            )
+            _apply_dark_plotly_layout(
+                fig,
+                title="Full Feature Set vs. Top-10 Comparison",
+                xaxis_title="Feature Set",
+                yaxis_title="Percentage (%)",
+                height=320,
+            )
+            fig.update_layout(barmode="group")
+            fig.update_yaxes(range=[0, 108])
+            _render_plotly(fig)
 
 
 def render_tab_model(artifacts: dict) -> None:
@@ -1027,38 +1166,27 @@ def render_tab_model(artifacts: dict) -> None:
         st.subheader("Confusion Matrix (Test Set)")
         col_cm_plot, col_cm_text = st.columns([1.4, 1])
         with col_cm_plot:
-            cm_cmap = sns.light_palette(COLOR_TRUE, as_cmap=True)
-            fig, ax = plt.subplots(figsize=(5.6, 4.3), dpi=FIG_DPI)
-            fig.set_facecolor("#FFFFFF")
-            ax.set_facecolor("#FFFFFF")
-            sns.heatmap(
+            fig = px.imshow(
                 cm,
-                annot=True,
-                fmt="d",
-                cmap=cm_cmap,
-                cbar=False,
-                linewidths=1.0,
-                linecolor="#FFFFFF",
-                annot_kws={"size": 12, "weight": "bold"},
-                xticklabels=["Predicted: False", "Predicted: True"],
-                yticklabels=["Actual: False", "Actual: True"],
-                ax=ax,
+                x=["Predicted: False", "Predicted: True"],
+                y=["Actual: False", "Actual: True"],
+                text_auto=True,
+                color_continuous_scale=["#0F172A", "#0F766E", "#14B8A6"],
+                aspect="auto",
             )
-            ax.set_title(
-                "Random Forest Confusion Matrix (Test Set)",
-                loc="left",
-                fontsize=11.5,
-                fontweight="bold",
-                color=COLOR_TEXT,
-                pad=12,
+            fig.update_traces(
+                textfont=dict(size=15, color="#F8FAFC"),
+                hovertemplate="%{y} | %{x}<br>Sessions: %{z:,}<extra></extra>",
             )
-            ax.set_xlabel("Predicted Class", fontsize=9.5, color=COLOR_MUTED, labelpad=6)
-            ax.set_ylabel("Actual Class", fontsize=9.5, color=COLOR_MUTED, labelpad=6)
-            ax.tick_params(axis="x", labelsize=9, colors=COLOR_SLATE_DARK)
-            ax.tick_params(axis="y", rotation=0, labelsize=9, colors=COLOR_SLATE_DARK)
-            fig.tight_layout()
-            st.pyplot(fig)
-            plt.close(fig)
+            _apply_dark_plotly_layout(
+                fig,
+                title="Random Forest Confusion Matrix (Test Set)",
+                xaxis_title="Predicted Class",
+                yaxis_title="Actual Class",
+                height=380,
+            )
+            fig.update_coloraxes(showscale=False)
+            _render_plotly(fig)
 
         with col_cm_text:
             st.write(
@@ -1071,17 +1199,9 @@ def render_tab_model(artifacts: dict) -> None:
             )
 
 
-def render_tab_prediction(df: pd.DataFrame, artifacts: dict) -> None:
-    """Render Tab 6: Interactive Single-Row Prediction Form."""
-    with st.container(border=True):
-        st.subheader("Session Feature Input")
-        st.write(
-            "Adjust the 17 session variables below (pre-filled with dataset medians for numeric "
-            "features and modes for categorical features) and click **Predict Purchase Intention** "
-            "to run the trained Random Forest pipeline."
-        )
-
-    defaults_num = {
+def _get_default_session_profile(df: pd.DataFrame) -> dict:
+    """Compute realistic dataset median/mode defaults."""
+    profile = {
         col: (
             int(round(df[col].median()))
             if col in INTEGER_FEATURES
@@ -1089,9 +1209,90 @@ def render_tab_prediction(df: pd.DataFrame, artifacts: dict) -> None:
         )
         for col in NUMERIC_FEATURES
     }
-    mode_month = str(df["Month"].mode()[0])
-    mode_visitor = str(df["VisitorType"].mode()[0])
-    mode_weekend = bool(df["Weekend"].mode()[0])
+    profile["Month"] = str(df["Month"].mode()[0])
+    profile["VisitorType"] = str(df["VisitorType"].mode()[0])
+    profile["Weekend"] = bool(df["Weekend"].mode()[0])
+    return profile
+
+
+def _apply_session_preset(preset_values: dict) -> None:
+    """Callback to populate Tab 6 session_state keys from a preset dictionary."""
+    for feat, val in preset_values.items():
+        st.session_state[f"pred_{feat}"] = val
+
+
+def render_tab_prediction(df: pd.DataFrame, artifacts: dict) -> None:
+    """Render Tab 6: Interactive Prediction Studio with presets and Plotly gauge."""
+    median_profile = _get_default_session_profile(df)
+
+    low_intent_profile = dict(median_profile)
+    low_intent_profile.update(
+        {
+            "Administrative": 0,
+            "Administrative_Duration": 0.0,
+            "Informational": 0,
+            "Informational_Duration": 0.0,
+            "ProductRelated": 1,
+            "ProductRelated_Duration": 0.0,
+            "BounceRates": 0.18,
+            "ExitRates": 0.20,
+            "PageValues": 0.0,
+            "SpecialDay": 0.0,
+            "Month": "Feb",
+            "VisitorType": "Returning_Visitor",
+            "Weekend": False,
+        }
+    )
+
+    high_intent_profile = dict(median_profile)
+    high_intent_profile.update(
+        {
+            "ProductRelated": 35,
+            "ProductRelated_Duration": 1500.0,
+            "BounceRates": 0.0,
+            "ExitRates": 0.01,
+            "PageValues": 42.0,
+            "SpecialDay": 0.0,
+            "Month": "Nov",
+            "VisitorType": "Returning_Visitor",
+            "Weekend": False,
+        }
+    )
+
+    for feat, default_val in median_profile.items():
+        st.session_state.setdefault(f"pred_{feat}", default_val)
+
+    with st.container(border=True):
+        st.subheader("Interactive Prediction Studio")
+        st.write(
+            "Load a preset visitor profile below or customize any of the 17 session variables, "
+            "then click **Predict Purchase Intention** to run the trained Random Forest pipeline."
+        )
+        p1, p2, p3 = st.columns(3)
+        with p1:
+            st.button(
+                "Quick Bounce Visitor",
+                on_click=_apply_session_preset,
+                args=(low_intent_profile,),
+                width="stretch",
+                key="preset_low",
+            )
+        with p2:
+            st.button(
+                "Typical Session (Median)",
+                on_click=_apply_session_preset,
+                args=(median_profile,),
+                width="stretch",
+                key="preset_median",
+            )
+        with p3:
+            st.button(
+                "High-Intent Buyer",
+                on_click=_apply_session_preset,
+                args=(high_intent_profile,),
+                width="stretch",
+                key="preset_high",
+            )
 
     with st.form("prediction_form", border=True):
         c1, c2, c3 = st.columns(3)
@@ -1102,43 +1303,43 @@ def render_tab_prediction(df: pd.DataFrame, artifacts: dict) -> None:
                 "Administrative (pages)",
                 min_value=0,
                 max_value=50,
-                value=defaults_num["Administrative"],
                 step=1,
+                key="pred_Administrative",
             )
             administrative_duration = st.number_input(
                 "Administrative_Duration (sec)",
                 min_value=0.0,
                 max_value=5000.0,
-                value=defaults_num["Administrative_Duration"],
                 step=5.0,
+                key="pred_Administrative_Duration",
             )
             informational = st.number_input(
                 "Informational (pages)",
                 min_value=0,
                 max_value=50,
-                value=defaults_num["Informational"],
                 step=1,
+                key="pred_Informational",
             )
             informational_duration = st.number_input(
                 "Informational_Duration (sec)",
                 min_value=0.0,
                 max_value=5000.0,
-                value=defaults_num["Informational_Duration"],
                 step=5.0,
+                key="pred_Informational_Duration",
             )
             product_related = st.number_input(
                 "ProductRelated (pages)",
                 min_value=0,
                 max_value=1000,
-                value=defaults_num["ProductRelated"],
                 step=1,
+                key="pred_ProductRelated",
             )
             product_related_duration = st.number_input(
                 "ProductRelated_Duration (sec)",
                 min_value=0.0,
                 max_value=70000.0,
-                value=defaults_num["ProductRelated_Duration"],
                 step=20.0,
+                key="pred_ProductRelated_Duration",
             )
 
         with c2:
@@ -1147,40 +1348,40 @@ def render_tab_prediction(df: pd.DataFrame, artifacts: dict) -> None:
                 "BounceRates",
                 min_value=0.0,
                 max_value=0.2,
-                value=defaults_num["BounceRates"],
                 step=0.005,
                 format="%.4f",
+                key="pred_BounceRates",
             )
             exit_rates = st.number_input(
                 "ExitRates",
                 min_value=0.0,
                 max_value=0.2,
-                value=defaults_num["ExitRates"],
                 step=0.005,
                 format="%.4f",
+                key="pred_ExitRates",
             )
             page_values = st.number_input(
                 "PageValues",
                 min_value=0.0,
                 max_value=500.0,
-                value=defaults_num["PageValues"],
                 step=1.0,
                 format="%.2f",
+                key="pred_PageValues",
             )
             special_day = st.selectbox(
                 "SpecialDay (proximity 0.0 - 1.0)",
                 options=[0.0, 0.2, 0.4, 0.6, 0.8, 1.0],
-                index=0,
+                key="pred_SpecialDay",
             )
             month = st.selectbox(
                 "Month",
                 options=MONTH_ORDER,
-                index=MONTH_ORDER.index(mode_month),
+                key="pred_Month",
             )
             weekend = st.selectbox(
                 "Weekend",
                 options=[False, True],
-                index=1 if mode_weekend else 0,
+                key="pred_Weekend",
             )
 
         with c3:
@@ -1188,35 +1389,35 @@ def render_tab_prediction(df: pd.DataFrame, artifacts: dict) -> None:
             visitor_type = st.selectbox(
                 "VisitorType",
                 options=VISITOR_TYPES,
-                index=VISITOR_TYPES.index(mode_visitor),
+                key="pred_VisitorType",
             )
             operating_systems = st.number_input(
                 "OperatingSystems (code 1-8)",
                 min_value=1,
                 max_value=8,
-                value=defaults_num["OperatingSystems"],
                 step=1,
+                key="pred_OperatingSystems",
             )
             browser = st.number_input(
                 "Browser (code 1-13)",
                 min_value=1,
                 max_value=13,
-                value=defaults_num["Browser"],
                 step=1,
+                key="pred_Browser",
             )
             region = st.number_input(
                 "Region (code 1-9)",
                 min_value=1,
                 max_value=9,
-                value=defaults_num["Region"],
                 step=1,
+                key="pred_Region",
             )
             traffic_type = st.number_input(
                 "TrafficType (code 1-20)",
                 min_value=1,
                 max_value=20,
-                value=defaults_num["TrafficType"],
                 step=1,
+                key="pred_TrafficType",
             )
 
         submitted = st.form_submit_button(
@@ -1255,25 +1456,52 @@ def render_tab_prediction(df: pd.DataFrame, artifacts: dict) -> None:
 
         with st.container(border=True):
             st.subheader("Prediction Result")
-            if pred_class:
-                st.success("Predicted Outcome: Purchase Likely (Revenue = True)")
-            else:
-                st.info("Predicted Outcome: No Purchase (Revenue = False)")
-
-            res_left, res_right = st.columns([1.15, 1.85])
+            res_left, res_right = st.columns([1.15, 1.5])
             with res_left:
-                st.markdown("**Class Probability Breakdown**")
-                st.caption(f"Purchase Likely (Revenue = True): {prob_true:.2%}")
-                st.progress(min(max(prob_true, 0.0), 1.0))
-                st.caption(f"No Purchase (Revenue = False): {prob_false:.2%}")
-                st.progress(min(max(prob_false, 0.0), 1.0))
+                gauge_color = COLOR_TRUE if pred_class else COLOR_AMBER
+                fig = go.Figure(
+                    go.Indicator(
+                        mode="gauge+number",
+                        value=prob_true * 100.0,
+                        number={"suffix": "%", "valueformat": ".1f", "font": {"size": 34}},
+                        title={"text": "Purchase Probability", "font": {"size": 14, "color": COLOR_MUTED}},
+                        gauge={
+                            "axis": {"range": [0, 100], "tickcolor": COLOR_MUTED},
+                            "bar": {"color": gauge_color},
+                            "bgcolor": "#0B1120",
+                            "borderwidth": 1,
+                            "bordercolor": COLOR_BORDER,
+                            "steps": [
+                                {"range": [0, 50], "color": "rgba(100, 116, 139, 0.16)"},
+                                {"range": [50, 100], "color": "rgba(20, 184, 166, 0.14)"},
+                            ],
+                            "threshold": {
+                                "line": {"color": "#F1F5F9", "width": 2},
+                                "thickness": 0.75,
+                                "value": 50,
+                            },
+                        },
+                    )
+                )
+                _apply_dark_plotly_layout(fig, height=265)
+                fig.update_layout(margin=dict(l=24, r=24, t=42, b=12))
+                _render_plotly(fig)
 
             with res_right:
-                r1, r2, r3, r4 = st.columns(4)
-                r1.metric("P(No Purchase)", f"{prob_false:.2%}")
-                r2.metric("P(Purchase)", f"{prob_true:.2%}")
-                r3.metric("Model Test Accuracy", f"{artifacts['test_accuracy']:.2%}")
-                r4.metric("Model Test Error Rate", f"{artifacts['test_error_rate']:.2%}")
+                if pred_class:
+                    st.success("Predicted Outcome: Purchase Likely (Revenue = True)")
+                else:
+                    st.info("Predicted Outcome: No Purchase (Revenue = False)")
+
+                p_col1, p_col2 = st.columns(2)
+                p_col1.metric("P(Purchase)", f"{prob_true:.2%}")
+                p_col2.metric("P(No Purchase)", f"{prob_false:.2%}")
+
+                with st.container(border=True):
+                    st.markdown("**Model Reliability Reference (Held-Out Test Set)**")
+                    rel1, rel2 = st.columns(2)
+                    rel1.metric("Model Test Accuracy", f"{artifacts['test_accuracy']:.2%}")
+                    rel2.metric("Model Test Error Rate", f"{artifacts['test_error_rate']:.2%}")
 
 
 def main() -> None:
@@ -1281,7 +1509,7 @@ def main() -> None:
         page_title="Online Shoppers Purchasing Intention",
         layout="wide",
     )
-    inject_editorial_styles()
+    inject_dark_saas_styles()
 
     df = load_data(DATA_PATH)
     artifacts = train_classification_artifacts(DATA_PATH)

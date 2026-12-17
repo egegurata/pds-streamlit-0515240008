@@ -7,7 +7,7 @@
 
 ## Project Overview
 
-This Streamlit application explores e-commerce user session behavior and predicts whether a browsing session ends in a completed purchase (`Revenue = True`) or not (`Revenue = False`). It includes dataset inspection, interactive visualizations, leakage-free preprocessing, training-set feature importance analysis, Random Forest classification, and single-session prediction.
+This Streamlit application explores e-commerce user session behavior with interactive Plotly visualizations and predicts whether a browsing session ends in a completed purchase (`Revenue = True`) or not (`Revenue = False`). It includes dataset inspection, interactive Plotly charts, leakage-free preprocessing, training-set feature importance analysis, Random Forest classification, and single-session prediction with preset profiles.
 
 On a stratified 80/20 train/test split (`9,864` training sessions / `2,466` test sessions, `random_state=42`), the `RandomForestClassifier(n_estimators=200, random_state=42)` pipeline achieves:
 - **Test Accuracy:** `90.19%`
@@ -57,6 +57,7 @@ On a stratified 80/20 train/test split (`9,864` training sessions / `2,466` test
 1. Sakar, C. O., Polat, S. O., Katircioglu, M., & Kastro, Y. (2019). Online Shoppers Purchasing Intention Dataset (CC BY 4.0). UCI Machine Learning Repository. https://archive.ics.uci.edu/dataset/468/online+shoppers+purchasing+intention+dataset
 2. Pedregosa, F. et al. (2011). Scikit-learn: Machine Learning in Python (`Pipeline`, `ColumnTransformer`, `OneHotEncoder`, `RandomForestClassifier`). https://scikit-learn.org/stable/
 3. Streamlit Documentation (`st.tabs`, `st.form`, `st.cache_data`, `st.cache_resource`). https://docs.streamlit.io/
+4. Plotly Python Graphing Library (`plotly.express`, `plotly.graph_objects`). https://plotly.com/python/
 
 ## AI Use Statement
 
