@@ -3,7 +3,7 @@
 - **Author:** Ege Gürkan Atalay
 - **Student Number:** 0515240008
 - **Course:** Programming for Data Science — Term Project
-- **Deployed Streamlit App:** `https://pds-app-0515240008.streamlit.app`
+- **Deployed Streamlit App:** https://pds-app-0515240008.streamlit.app
 
 ## Project Overview
 
